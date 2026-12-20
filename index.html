@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>퍼퓨라 라노벨</title>
+<style>
+:root{--ink:#29263a;--muted:#817d91;--line:#e9e5ef;--accent:#8b70c8;--paper:#fff;--bg:#f6f3fa}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Pretendard","Noto Sans KR",system-ui,sans-serif;line-height:1.8}
+.wrap{max-width:920px;margin:34px auto;padding:0 18px}
+.reader{background:var(--paper);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 14px 42px #39245b0d}
+.head{padding:30px 34px 22px;text-align:center;border-bottom:1px solid var(--line)}
+.kicker{font-size:12px;letter-spacing:.18em;color:var(--accent);font-weight:700}
+h1{font-size:clamp(24px,4vw,36px);margin:8px 0 4px;line-height:1.35}
+.subtitle{font-size:13px;color:var(--muted)}
+.content{padding:28px clamp(18px,5vw,52px) 34px}
+.chapter{text-align:center;margin:0 0 22px}
+.chapter small{display:block;color:var(--accent);font-weight:700;letter-spacing:.12em}
+.chapter h2{font-size:23px;margin:5px 0}
+.illustration{width:100%;aspect-ratio:16/9;border-radius:14px;background:linear-gradient(135deg,#eee8f7,#e4e8f2);display:flex;align-items:center;justify-content:center;text-align:center;color:#777087;overflow:hidden;border:1px solid var(--line)}
+.illustration img{width:100%;height:100%;object-fit:cover;display:block}
+.placeholder{padding:20px}
+.story{max-width:680px;margin:30px auto 8px;font-size:16px;white-space:pre-line;word-break:keep-all}
+.story p{margin:0 0 1.2em}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 24px;border-top:1px solid var(--line);background:#fcfbfe}
+button{border:1px solid #dcd5e8;background:#fff;color:var(--ink);padding:11px 18px;border-radius:999px;font-size:14px;font-weight:700;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:white}
+button:disabled{opacity:.35;cursor:not-allowed}
+.counter{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.foot{text-align:center;color:#a29cac;font-size:11px;padding:18px}
+@media(max-width:560px){.wrap{margin:12px auto}.head{padding:23px 18px 18px}.nav{padding:14px 12px}.nav button{padding:10px 13px}.story{font-size:15px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <main class="reader">
+  <header class="head">
+   <div class="kicker">PURPURA · LIGHT NOVEL</div>
+   <h1>작품 제목을 입력해 주세요</h1>
+   <div class="subtitle">퍼퓨라 오리지널 라이트 노벨</div>
+  </header>
+  <section class="content">
+   <div class="chapter">
+    <small id="chapterNo">CHAPTER 01</small>
+    <h2 id="chapterTitle">첫 번째 장 제목</h2>
+   </div>
+   <div class="illustration" id="illustration">
+    <div class="placeholder">이 장의 삽화가 들어갈 자리입니다.<br><small>이미지 주소를 chapters 배열에 입력하면 표시됩니다.</small></div>
+   </div>
+   <article class="story" id="story"></article>
+  </section>
+  <nav class="nav" aria-label="장 이동">
+   <button id="prev" type="button">← 이전 장</button>
+   <span class="counter" id="counter">1 / 1</span>
+   <button class="primary" id="next" type="button">다음 장 →</button>
+  </nav>
+ </main>
+ <div class="foot">PURPURA NOVEL VIEWER</div>
+</div>
+<script>
+/*
+  작품을 넣을 때 아래 chapters 배열의 각 항목을 수정하세요.
+  image에는 GitHub 저장소에 올린 삽화 파일 경로를 입력합니다.
+  예: "images/chapter-01.jpg"
+*/
+const chapters = [
+  {
+    title: "첫 번째 장 제목",
+    image: "",
+    text: "여기에 제1장 본문을 입력해 주세요.\n\n문단을 나누려면 줄을 한 번 띄우면 됩니다."
+  },
+  {
+    title: "두 번째 장 제목",
+    image: "",
+    text: "여기에 제2장 본문을 입력해 주세요."
+  }
+];
+let current = 0;
+const $ = id => document.getElementById(id);
+function render(){
+  const c = chapters[current];
+  $("chapterNo").textContent = `CHAPTER ${String(current+1).padStart(2,"0")}`;
+  $("chapterTitle").textContent = c.title;
+  $("story").textContent = c.text;
+  $("counter").textContent = `${current+1} / ${chapters.length}`;
+  $("prev").disabled = current === 0;
+  $("next").disabled = current === chapters.length-1;
+  const area = $("illustration");
+  area.innerHTML = "";
+  if(c.image){
+    const img = document.createElement("img");
+    img.src = c.image; img.alt = `${c.title} 삽화`;
+    area.appendChild(img);
+  } else {
+    const p = document.createElement("div");
+    p.className = "placeholder";
+    p.innerHTML = "이 장의 삽화가 들어갈 자리입니다.<br><small>이미지 경로를 입력하면 표시됩니다.</small>";
+    area.appendChild(p);
+  }
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+$("prev").addEventListener("click",()=>{if(current>0){current--;render();}});
+$("next").addEventListener("click",()=>{if(current<chapters.length-1){current++;render();}});
+document.addEventListener("keydown",e=>{
+  if(e.key==="ArrowLeft"&&current>0){current--;render();}
+  if(e.key==="ArrowRight"&&current<chapters.length-1){current++;render();}
+});
+render();
+</script>
+</body>
+</html>
